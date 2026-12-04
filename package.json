@@ -1,0 +1,60 @@
+{
+  "name": "puppeteer-orbit",
+  "version": "1.0.0",
+  "description": "This package is designed to bypass puppeteer's bot-detecting captchas such as Cloudflare. It acts like a real browser and can be managed with puppeteer.",
+  "main": "lib/cjs/index.js",
+  "module": "lib/esm/index.mjs",
+  "exports": {
+    ".": {
+      "require": "./lib/cjs/index.js",
+      "import": "./lib/esm/index.mjs",
+      "types": "./typings.d.ts"
+    }
+  },
+  "typings": "typings.d.ts",
+  "scripts": {
+    "esm_test": "node ./test/esm/test.js",
+    "cjs_test": "node ./test/cjs/test.js"
+  },
+  "keywords": [
+    "cf-bypass",
+    "cloudflare-bypass",
+    "puppeteer-fingerprint",
+    "puppeteer-cloudflare",
+    "puppeteer-orbit",
+    "undetectable-puppeteer",
+    "undetect",
+    "undetectable",
+    "puppeteer-undetectable",
+    "puppeteer-undetect",
+    "puppeteer-undetectable-bypass",
+    "puppeteer-undetect-bypass",
+    "puppeteer-undetectable-cloudflare",
+    "puppeteer-undetect-cloudflare",
+    "puppeteer-undetectable-cf",
+    "puppeteer-undetect-cf",
+    "puppeteer-undetectable-cf-bypass"
+  ],
+  "author": "veerahulverma (https://github.com/veerahulverma)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "chrome-launcher": "^1.2.3",
+    "ghost-cursor": "^1.4.2",
+    "puppeteer-extra": "^3.3.6",
+    "rebrowser-puppeteer-core": "^25.16.0",
+    "tree-kill": "^1.2.2",
+    "xvfb": "^0.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/veerahulverma/puppeteer-orbit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/veerahulverma/puppeteer-orbit/issues"
+  },
+  "readme": "README.md",
+  "homepage": "https://github.com/veerahulverma/puppeteer-orbit#readme"
+}
