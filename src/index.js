@@ -1,6 +1,7 @@
 import { launch, Launcher } from "chrome-launcher";
 import puppeteer from "rebrowser-puppeteer-core";
-import { pageController } from "./module/pageController.mjs";
+import "./context-lookup.js";
+import { pageController } from "./page-controller.js";
 
 // process.env.REBROWSER_PATCHES_DEBUG=1
 export async function connect({
@@ -45,15 +46,22 @@ export async function connect({
   } else {
     // Default flags: https://github.com/GoogleChrome/chrome-launcher/blob/main/src/flags.ts
     const flags = Launcher.defaultFlags();
-    // Add AutomationControlled to "disable-features" flag
-    const indexDisableFeatures = flags.findIndex((flag) => flag.startsWith('--disable-features'));
-    flags[indexDisableFeatures] = `${flags[indexDisableFeatures]},AutomationControlled`;
+    // Keep MediaRouter (Cast) enabled: a Chrome without it is a known automation tell
+    // (Fingerprint flags it as chromium_automation).
+    const indexDisableFeatures = flags.findIndex((flag) => flag.startsWith('--disable-features='));
+    if (indexDisableFeatures !== -1) {
+      const kept = flags[indexDisableFeatures]
+        .slice('--disable-features='.length)
+        .split(',')
+        .filter((feature) => feature && feature !== 'MediaRouter');
+      flags[indexDisableFeatures] = '--disable-features=' + kept.join(',');
+    }
     // Remove "disable-component-update" flag
     const indexComponentUpdateFlag = flags.findIndex((flag) => flag.startsWith('--disable-component-update'));
-    flags.splice(indexComponentUpdateFlag, 1);
+    if (indexComponentUpdateFlag !== -1) flags.splice(indexComponentUpdateFlag, 1);
     chromeFlags = [
       ...flags,
-      ...args,
+      ...withBlinkFeatureDisabled(args, "AutomationControlled"),
       ...(headless !== false ? [`--headless=${headless}`] : []),
       ...(proxy && proxy.host && proxy.port
         ? [`--proxy-server=${proxy.host}:${proxy.port}`]
@@ -113,4 +121,19 @@ export async function connect({
     browser,
     page,
   };
+}
+
+// AutomationControlled is a Blink runtime feature: it only turns off with
+// --disable-blink-features. Left on, navigator.webdriver is true whenever
+// remote debugging is enabled. Chrome honours only one --disable-blink-features
+// switch, so merge into the caller's if they passed one.
+function withBlinkFeatureDisabled(args, feature) {
+  const prefix = "--disable-blink-features=";
+  const index = args.findIndex((arg) => arg.startsWith(prefix));
+  if (index === -1) return [...args, prefix + feature];
+  const features = args[index].slice(prefix.length).split(",").filter(Boolean);
+  if (features.includes(feature)) return args;
+  const merged = [...args];
+  merged[index] = prefix + [...features, feature].join(",");
+  return merged;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { connect } from '../../lib/esm/index.mjs';
+import { connect } from 'puppeteer-orbit';
 
 const orbitOptions = {
     args: ["--start-maximized"],

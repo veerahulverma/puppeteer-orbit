@@ -1,24 +1,23 @@
 {
   "name": "puppeteer-orbit",
-  "version": "1.0.0",
-  "description": "This package is designed to bypass puppeteer's bot-detecting captchas such as Cloudflare. It acts like a real browser and can be managed with puppeteer.",
-  "main": "lib/cjs/index.js",
-  "module": "lib/esm/index.mjs",
+  "version": "1.1.0",
+  "description": "Drive a real Chrome with Puppeteer without looking like a bot: no automation flags, quiet CDP, human-like mouse and Cloudflare Turnstile clicking.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
   "exports": {
     ".": {
-      "require": "./lib/cjs/index.js",
-      "import": "./lib/esm/index.mjs",
-      "types": "./typings.d.ts"
-    }
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
   },
-  "typings": "typings.d.ts",
   "files": [
-    "lib",
-    "typings.d.ts"
+    "src"
   ],
   "scripts": {
-    "esm_test": "node ./test/esm/test.js",
-    "cjs_test": "node ./test/cjs/test.js"
+    "test": "node --test test/exports.test.js",
+    "test:detectors": "node --test --test-concurrency=1 test/detectors.test.js"
   },
   "keywords": [
     "cf-bypass",

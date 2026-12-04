@@ -1,5 +1,5 @@
 import { createCursor } from 'ghost-cursor';
-import { checkTurnstile } from './turnstile.mjs';
+import { checkTurnstile } from './turnstile.js';
 import kill from 'tree-kill';
 
 function getRandomInt(min, max) {

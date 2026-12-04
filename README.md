@@ -1,189 +1,144 @@
-<br/>
-<p align="center">
-  <h3 align="center">Puppeteer Orbit</h3>
+# Puppeteer Orbit
 
-  <p align="center">
-    This package prevents Puppeteer from being detected as a bot in services like Cloudflare and allows you to pass captchas without any problems. It behaves like a real browser.
-  </p>
-</p>
+Drive a real Chrome with Puppeteer without looking like a bot.
 
-<p align="center">
-<video src='https://github.com/user-attachments/assets/5dddca09-6941-42e9-9427-5c666632483f'/>
-</p>
+Puppeteer Orbit launches your installed Chrome with natural settings and connects to it through a patched Puppeteer that hides the usual automation traces. You get a normal Puppeteer `browser` and `page`, plus human-like mouse movement and automatic Cloudflare Turnstile clicking.
 
-<p align="center">
-  <img src="https://img.shields.io/github/contributors/veerahulverma/puppeteer-orbit?color=dark-green" alt="Contributors" />
-  <img src="https://img.shields.io/github/forks/veerahulverma/puppeteer-orbit?style=social" alt="Forks" />
-  <img src="https://img.shields.io/github/stars/veerahulverma/puppeteer-orbit?style=social" alt="Stargazers" />
-  <img src="https://img.shields.io/github/issues/veerahulverma/puppeteer-orbit" alt="Issues" />
-  <img src="https://img.shields.io/github/license/veerahulverma/puppeteer-orbit" alt="License" />
-</p>
+[![npm](https://img.shields.io/npm/v/puppeteer-orbit)](https://www.npmjs.com/package/puppeteer-orbit)
+[![license](https://img.shields.io/npm/l/puppeteer-orbit)](LICENSE.md)
+[![node](https://img.shields.io/node/v/puppeteer-orbit)](package.json)
 
-## Installation
+## Features
 
-If you are using a Linux operating system, xvfb must be installed for the library to work correctly.
+- **Real Chrome, real fingerprint.** Uses the Chrome installed on the machine instead of a bundled Chromium.
+- **No automation flags.** `navigator.webdriver` is `false`, and the launch flags avoid known giveaways.
+- **Quiet CDP.** Built on `rebrowser-puppeteer-core`, which avoids the `Runtime.enable` leak most bot detectors look for.
+- **Human mouse.** `page.realClick()` and `page.realCursor` move along natural paths (ghost-cursor).
+- **Turnstile.** Optionally finds and clicks Cloudflare Turnstile checkboxes for you.
+- **Puppeteer-extra plugins.** Pass any compatible plugin with `plugins: [...]`.
+- **ESM and CommonJS.** `import` or `require`, with TypeScript types included.
 
-```bash
-npm i puppeteer-orbit
-```
+## Requirements
 
-if you are using linux:
+- Node.js **22.12** or newer
+- Google Chrome installed
+- Linux only: `xvfb` for a virtual display when running without a screen
 
 ```bash
 sudo apt-get install xvfb
 ```
 
-## Include
+## Install
 
-### CommonJS
-
-```js
-const { connect } = require("puppeteer-orbit");
-
-const start = async () => {
-  const { page, browser } = await connect();
-};
+```bash
+npm i puppeteer-orbit
 ```
 
-### Module
+## Quick start
 
 ```js
 import { connect } from "puppeteer-orbit";
 
-const { page, browser } = await connect();
+const { browser, page } = await connect({ turnstile: true });
+
+await page.goto("https://example.com");
+await page.realClick("a");
+
+await browser.close();
 ```
 
-## Usage
+CommonJS works too:
 
 ```js
 const { connect } = require("puppeteer-orbit");
-
-async function test() {
-  const { browser, page } = await connect({
-    headless: false,
-
-    args: [],
-
-    customConfig: {},
-
-    turnstile: true,
-
-    connectOption: {},
-
-    disableXvfb: false,
-    ignoreAllFlags: false,
-    // proxy:{
-    //     host:'<proxy-host>',
-    //     port:'<proxy-port>',
-    //     username:'<proxy-username>',
-    //     password:'<proxy-password>'
-    // }
-  });
-  await page.goto("<url>");
-}
-
-test();
 ```
 
-**headless**: The default value is false. Values such as “new”, true, “shell” can also be sent, but it works most stable when false is used.
+## Options
 
-**args:** If there is an additional flag you want to add when starting Chromium, you can send it with this string.
-Supported flags: https://github.com/GoogleChrome/chrome-launcher/blob/main/docs/chrome-flags-for-tools.md
+All options are optional.
 
-**customConfig:** https://github.com/GoogleChrome/chrome-launcher The browser is initialized with this library. What you send with this object is added as a direct initialization argument. You should use the initialization values in this repo. You should set the userDataDir option here and if you want to specify a custom chrome path, you should set it with the chromePath value.
+| Option | Default | Description |
+| --- | --- | --- |
+| `headless` | `false` | `false` is the most reliable. `true`, `"new"` and `"shell"` are also accepted. |
+| `args` | `[]` | Extra Chrome flags. See the [flag list](https://github.com/GoogleChrome/chrome-launcher/blob/main/docs/chrome-flags-for-tools.md). |
+| `customConfig` | `{}` | Passed to [chrome-launcher](https://github.com/GoogleChrome/chrome-launcher). Use `chromePath` for a custom Chrome and `userDataDir` for a persistent profile. |
+| `connectOption` | `{}` | Passed to `puppeteer.connect()`. For example, `{ defaultViewport: null }` uses the full window size. |
+| `turnstile` | `false` | Automatically clicks Cloudflare Turnstile checkboxes. |
+| `proxy` | `{}` | `{ host, port, username?, password? }` |
+| `plugins` | `[]` | puppeteer-extra plugins. |
+| `disableXvfb` | `false` | Linux: show the browser instead of using a virtual display. |
+| `ignoreAllFlags` | `false` | Launch with only your `args` and none of Orbit's default flags. |
 
-**turnstile:** Cloudflare Turnstile automatically clicks on Captchas if set to true
+### Proxy
 
-**connectOption:** The variables you send when connecting to chromium created with puppeteer.connect are added
+```js
+const { browser, page } = await connect({
+  proxy: { host: "127.0.0.1", port: 8080, username: "user", password: "pass" },
+});
+```
 
-**disableXvfb:** In Linux, when headless is false, a virtual screen is created and the browser is run there. You can set this value to true if you want to see the browser.
+### Human-like mouse
 
-**ignoreAllFlags** If true, all initialization arguments are overridden. This includes the let's get started page that appears on the first load.
+```js
+await page.realClick("#submit");        // move along a natural path, then click
+await page.realCursor.move("#menu");    // full ghost-cursor API
+```
 
-## How to Install Puppeteer-extra Plugins?
+Prefer `page.realClick()` over `page.click()`, which teleports the mouse.
 
-Some plugins, such as puppeteer-extra-plugin-anonymize-ua, may cause you to be detected. You can use the plugin installation test in the library's test file to see if it will cause you to be detected.
-
-The following is an example of installing a plugin. You can install other plugins in the same way as this example.
+### Puppeteer-extra plugins
 
 ```bash
 npm i puppeteer-extra-plugin-click-and-wait
 ```
 
 ```js
-const test = require("node:test");
-const assert = require("node:assert");
-const { connect } = require("puppeteer-orbit");
+import clickAndWait from "puppeteer-extra-plugin-click-and-wait";
 
-test("Puppeteer Extra Plugin", async () => {
-  const { page, browser } = await connect({
-    args: ["--start-maximized"],
-    turnstile: true,
-    headless: false,
-    // disableXvfb: true,
-    customConfig: {},
-    connectOption: {
-      defaultViewport: null,
-    },
-    plugins: [require("puppeteer-extra-plugin-click-and-wait")()],
-  });
-  await page.goto("https://google.com", { waitUntil: "domcontentloaded" });
-  await page.clickAndWaitForNavigation("body");
-  await browser.close();
-});
+const { page } = await connect({ plugins: [clickAndWait()] });
+await page.goto("https://example.com");
+await page.clickAndWaitForNavigation("a");
 ```
 
-## Support Us
+Some plugins (for example `puppeteer-extra-plugin-anonymize-ua`) make you easier to detect. Check them with the detector tests below.
 
-This library is completely open source and actively maintained. If it helps you, please star the repo (https://github.com/veerahulverma/puppeteer-orbit) and report problems in its issues.
+## Project layout
 
-## Quick Questions and Answers
+```
+src/
+  index.js            connect(): launches Chrome and connects Puppeteer
+  page-controller.js  per-page setup: cursor, Turnstile, proxy auth, cleanup
+  turnstile.js        Turnstile checkbox finder
+  context-lookup.js   keeps rebrowser's context lookup invisible to pages
+  index.d.ts          TypeScript types
+test/
+  exports.test.js     fast checks that import and require work
+  detectors.test.js   live checks against public bot-detection pages
+```
 
-### I Cannot Access Functions in Window Object What Should I Do?
+## Tests
 
-This problem is probably caused by the runtime being closed by the rebrowser used.
-You can access the value you want by adding JavaScript to the page source, for example with puppeteer-intercept-and-modify-requests. If you know how to write a Chrome extension, you can also use one.
+```bash
+npm test                 # fast, no browser
+npm run test:detectors   # opens Chrome and visits public detector pages
+```
 
-### page.setViewport method is not working, what should I do?
+The detector suite checks Cloudflare Turnstile and reCAPTCHA v3 (2captcha demos), Cloudflare WAF, DataDome, Fingerprint, Brotector and the DrissionPage detector. Results depend on your IP address. Datacenter or flagged IPs, and running the suite many times in a row, can cause failures that have nothing to do with the code.
 
-As with the initialization arguments in the test module, you can set the defaultViewport in connectOption. If you set null, it will take up as much space as the width of the Browser.
+## FAQ
 
-### Does the library have any known detection problems?
+**`page.setViewport()` has no effect.**
+Set the viewport when connecting: `connect({ connectOption: { defaultViewport: null } })` fills the window, or pass a size.
 
-using puppeteer-core patched with rebrowser. Tested with the challenging sites in the test file in headless false mode and passed with flying colors. The only known issue is that the mouse screeenX does not match the mouse position. This has been patched in the library.
+**My reCAPTCHA v3 score is low.**
+reCAPTCHA v3 scores the whole session. Without a signed-in Google profile, or after many automated visits from the same IP, scores drop no matter how clean the browser is. A persistent `userDataDir` helps.
 
-The ghost-cursor is included in the library. (see [pageController.js](lib/cjs/module/pageController.js)) You can use ghost-cursor with page.realCursor. page.click It is recommended to use page.realClick instead of page.click.
+## Built with
 
-### What Makes This Library Special?
+- [rebrowser-puppeteer-core](https://github.com/rebrowser/rebrowser-patches): Puppeteer patched against CDP detection
+- [chrome-launcher](https://github.com/GoogleChrome/chrome-launcher): finds and launches Chrome
+- [ghost-cursor](https://github.com/Xetera/ghost-cursor): human-like mouse movement
 
-This library lets you launch and use Chrome in its most natural state. It tries to get the best results with minimal patching. Thanks to @nwebson who fixed the Runtime.enable issue from this point. If using rebrowser solves your problem, I don't recommend using Puppeteer Orbit.
+## Responsible use
 
-Puppeteer Orbit does not give you full control over launching. It launches Chrome with Chrome launcher and connects to it with rebrowser.
-
-### Why can't I pass Recaptcha v3?
-
-https://stackoverflow.com/questions/52546045/how-to-pass-recaptcha-v3
-
-Please see the answers in the link above. When there is no Google session, no matter how good your browser is, recaptcha identifies you as a bot. It is a common problem.
-
-## License
-
-Distributed under the MIT License. See [LICENSE](LICENSE.md) for more information.
-
-## Thank You
-
-**Contributions to the current version**
-
-- **rebrowser™** - [rebrowser™](https://github.com/rebrowser) - _Created a patch pack for Runtime, which left many traces behind. Since Runtime was not used, most problems were solved. TargetFilter, which was used in the past and caused many problems, was switched to this patch. The Puppeteer-core library was patched and added to this repo. A lot of good bot detection systems are not caught thanks to rebrowser. Please star the rebrowser repo. Thank you. (https://github.com/rebrowser/rebrowser-patches)_
-
-- **Skill Issue™** - [TheFalloutOf76](https://github.com/TheFalloutOf76) - _He realized that mouse movements could not be simulated accurately and created a solution for this. His solution is used in this library. (https://github.com/TheFalloutOf76/CDP-bug-MouseEvent-.screenX-.screenY-patcher)_
-
-## Disclaimer of Liability
-
-No responsibility is accepted for the use of this software. This software is intended for educational and informational purposes only. Users should use this software at their own risk. The developer cannot be held liable for any damages that may result from the use of this software.
-
-This software is not intended to bypass Cloudflare Captcha or any other security measure. It must not be used for malicious purposes. Malicious use may result in legal consequences.
-
-This software is not officially endorsed or guaranteed. Users can visit the GitHub page to report bugs or contribute to the software, but they are not entitled to make any claims or request service fixes.
-
-By using this software, you agree to this disclaimer.
+Use Puppeteer Orbit for testing, research and automation you are allowed to perform. Respect the terms of the sites you visit. The software is provided as-is, without warranty. See [LICENSE](LICENSE.md).
